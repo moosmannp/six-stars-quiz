@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Stars quiz</title>
+<meta name="claude:search" content="A two-team category quiz game for a Christmas party, played on one screen. Teams roll a die to pick one of six categories, answer a question, and collect a star per category; the first team with all six stars wins after a final question. A dark pine-green board with a six-coloured category wheel, a die in the middle and a star tracker for each team, like a trivia board game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2a21;--bg2:#123a2e;--ink:#f6f1e6;--dim:#a9c2b6;--snow:#fbf7ef;--dark:#1a1a1a;--gold:#f4c84a;--t0:#ff6b6b;--t1:#8fd3f4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;
+ background-image:radial-gradient(circle at 50% 38%,#1d5442 0,transparent 55%),radial-gradient(2px 2px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 82% 12%,#fff8 50%,transparent 51%),radial-gradient(3px 3px at 70% 80%,#fff6 50%,transparent 51%),radial-gradient(2px 2px at 25% 70%,#fff6 50%,transparent 51%),radial-gradient(2px 2px at 92% 55%,#fff7 50%,transparent 51%),radial-gradient(3px 3px at 6% 88%,#fff5 50%,transparent 51%),radial-gradient(2px 2px at 45% 8%,#fff6 50%,transparent 51%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px max(16px,3vw)}
+h1{font:400 clamp(28px,3.4vw,44px)/1.05 "Lilita One","Arial Rounded MT Bold",Impact,sans-serif;margin:0;margin-inline-end:auto;letter-spacing:.5px}
+h1 span{color:var(--gold)}
+.tool{background:#ffffff14;font-weight:700;font-size:15px}
+.tool:hover{background:#ffffff26}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);gap:clamp(12px,2.5vw,40px);align-items:center;padding:8px max(16px,3vw) 24px;max-width:1500px;width:100%;margin:0 auto}
+.team{background:#0006;border:3px solid transparent;border-radius:22px;padding:18px;transition:border-color .3s,background .3s}
+.team.on{border-color:var(--tc);background:#0009;box-shadow:0 0 40px -10px var(--tc)}
+.team h2{font:400 clamp(24px,2.6vw,38px)/1.05 "Lilita One",Impact,sans-serif;margin:0 0 4px;color:var(--tc);overflow-wrap:anywhere}
+.turn{display:inline-block;font-weight:800;font-size:14px;background:var(--tc);color:var(--dark);padding:2px 10px;border-radius:99px;visibility:hidden}
+.team.on .turn{visibility:visible}
+.stars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin-top:14px}
+.slot{text-align:center;font-size:13px;line-height:1.2;color:var(--dim)}
+.slot svg{width:100%;max-width:64px;display:block;margin:0 auto 4px}
+.slot.got{color:var(--ink);font-weight:700}
+.pips{display:flex;gap:4px;justify-content:center;margin-bottom:3px;min-height:8px}
+.pips i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--c)}
+.pips i.f{background:var(--c)}
+.count{margin-top:12px;font-weight:800;font-size:18px}
+.center{display:flex;flex-direction:column;align-items:center;gap:14px}
+.board{position:relative;width:min(100%,60vh,620px);aspect-ratio:1}
+.board svg{width:100%;height:100%;display:block;overflow:visible}
+.seg path{stroke:var(--bg);stroke-width:2.5;transition:opacity .25s,transform .25s;transform-origin:0 0}
+.seg text{font:400 11px "Lilita One",Impact,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0005;stroke-width:2px}
+.seg .num{font:800 10px Nunito,sans-serif;fill:#ffffffd0}
+.seg.pick{cursor:pointer}
+.seg.pick:hover path,.seg.pick:focus-visible path{transform:scale(1.04)}
+.seg.off path{opacity:.25}
+.seg.hit path{transform:scale(1.07);stroke:var(--gold);stroke-width:3}
+.seg:focus{outline:none}
+.die{position:absolute;left:50%;top:50%;width:27%;aspect-ratio:1;transform:translate(-50%,-50%);background:var(--snow);border-radius:18%;padding:5%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);box-shadow:0 8px 0 #c9c1b0,0 16px 30px #0008}
+.die i{border-radius:50%;background:var(--dark);margin:6%;opacity:0}
+.die i.p{opacity:1}
+.die:disabled{cursor:default}
+.die.roll{animation:wob .12s infinite alternate}
+@keyframes wob{from{transform:translate(-50%,-50%) rotate(-8deg)}to{transform:translate(-50%,-50%) rotate(8deg)}}
+#msg{text-align:center;font-size:clamp(18px,1.9vw,26px);font-weight:700;min-height:2.6em;max-width:640px}
+#msg b{color:var(--gold)}
+.go{background:var(--gold);color:var(--dark);font-weight:800;font-size:20px;padding:12px 28px;border-radius:99px;box-shadow:0 5px 0 #b48d1f}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b48d1f}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.alt{background:#ffffff1f;font-weight:800;font-size:20px;padding:12px 24px;border-radius:99px;border:2px solid #ffffff40}
+.alt:hover{background:#ffffff33}
+.ov{position:fixed;inset:0;background:#04130ed9;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov.show{display:flex}
+.card{background:var(--snow);color:var(--dark);border-radius:26px;width:min(100%,960px);max-height:100%;overflow:auto;border-top:16px solid var(--c);padding:clamp(20px,4vw,48px);box-shadow:0 30px 80px #000a}
+.cat{display:inline-block;background:var(--c);color:#fff;font:400 20px "Lilita One",Impact,sans-serif;padding:4px 14px;border-radius:10px}
+.cat em{font-style:normal;background:#0003;border-radius:6px;padding:0 6px;margin-inline-start:6px}
+.who{float:right;font-weight:800;font-size:17px;color:#555;padding-top:6px}
+.q{font:800 clamp(26px,3.6vw,48px)/1.2 Nunito,sans-serif;margin:24px 0}
+.ans{display:none;border-radius:16px;background:color-mix(in srgb,var(--c) 14%,#fff);border:2px solid var(--c);padding:16px 20px;margin-bottom:22px}
+.ans.show{display:block}
+.ans strong{display:block;font-size:clamp(24px,3vw,40px);line-height:1.2}
+.ans small{display:block;font-size:17px;color:#444;margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.acts .go{box-shadow:0 5px 0 #0002}
+.ok{background:#2e9e4f;color:#fff}.no{background:#c8372d;color:#fff}
+.ok,.no{font-weight:800;font-size:20px;padding:12px 28px;border-radius:99px}
+.skip{background:none;color:#666;text-decoration:underline;margin-inline-start:auto;font-size:15px}
+.win{text-align:center}
+.win .q{margin:12px 0 20px}
+.win svg{width:120px}
+dialog{border:0;border-radius:22px;padding:28px;background:var(--snow);color:var(--dark);width:min(92vw,480px)}
+dialog::backdrop{background:#04130ecc}
+dialog h3{font:400 28px "Lilita One",Impact,sans-serif;margin:0 0 16px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid #ccc;border-radius:10px;background:#fff;color:var(--dark)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.btn2{background:#e6e0d4}.btn1{background:#0c2a21;color:#fff;font-weight:800}
+.err{max-width:640px;margin:40px auto;padding:24px;background:#0008;border-radius:16px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.center{grid-column:1/-1;order:-1}.board{width:min(100%,460px)}}
+@media(max-width:480px){.team{padding:12px}.stars{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 4px}.slot{font-size:12px;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Six <span>Stars</span></h1>
+ <button class="tool" id="undo" type="button" title="Undo (U)">Undo</button>
+ <button class="tool" id="setBtn" type="button">Settings</button>
+ <button class="tool" id="newBtn" type="button">New game</button>
+ <button class="tool" id="fs" type="button" title="Full screen (F)">Full screen</button>
+</header>
+<main id="main">
+ <section class="team" id="team0"></section>
+ <section class="center">
+  <div class="board">
+   <svg id="wheel" viewBox="-120 -120 240 240" aria-label="Category wheel"></svg>
+   <button class="die" id="die" type="button" aria-label="Roll the die"></button>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="btns"><button class="go" id="go" type="button">Roll the die</button><button class="alt" id="who" type="button">Random starting team</button></div>
+ </section>
+ <section class="team" id="team1"></section>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
+ <div class="card" id="card">
+  <span class="cat" id="qCat"></span><span class="who" id="qWho"></span>
+  <p class="q" id="qText"></p>
+  <div class="ans" id="ans"><strong id="aText"></strong><small id="aNote"></small></div>
+  <div class="acts" id="acts"></div>
+ </div>
+</div>
+
+<dialog id="setDlg">
+ <form method="dialog" id="setForm">
+  <h3>Settings</h3>
+  <label for="n0">Team 1 name</label><input type="text" id="n0" maxlength="30" required>
+  <label for="n1">Team 2 name</label><input type="text" id="n1" maxlength="30" required>
+  <label for="need">Correct answers needed per star</label>
+  <select id="need"><option value="1">1 (short game, about 20 minutes)</option><option value="2">2 (about 45 minutes)</option><option value="3">3 (long game)</option></select>
+  <label class="chk"><input type="checkbox" id="again"> A correct answer earns another turn</label>
+  <div class="row"><button type="button" class="btn2" id="setCancel">Cancel</button><button type="submit" class="btn1" value="ok">Save</button></div>
+ </form>
+</dialog>
+
+<dialog id="newDlg">
+ <h3>Start a new game?</h3>
+ <p>Stars, turns and the list of used questions are reset. Team names and settings stay.</p>
+ <div class="row"><button type="button" class="btn2" id="newCancel">Cancel</button><button type="button" class="btn1" id="newOk">New game</button></div>
+</dialog>
+
+<script src="questions.js"></script>
+<script>
+{
+const CATS = window.QUIZ_CATEGORIES;
+const KEY = 'six-stars-v1';
+const STAR = 'M12 2.4l2.95 6.1 6.65.8-4.9 4.6 1.3 6.6L12 17.3l-5.95 3.2 1.3-6.6-4.9-4.6 6.65-.8z';
+const FACES = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+if (!Array.isArray(CATS) || CATS.length !== 6 || CATS.some(c => !c || !c.name || !Array.isArray(c.questions))) {
+  $('main').innerHTML = '<div class="err"><h2>The questions could not be loaded</h2><p>Check that questions.js is in the same folder as this page and defines exactly six categories. A missing comma or quote in it stops it from loading; the browser console (F12) names the line.</p></div>';
+  throw new Error('questions.js missing or invalid');
+}
+
+const fresh = settings => ({
+  settings,
+  turn: 0,
+  prog: [[0,0,0,0,0,0], [0,0,0,0,0,0]],
+  used: [[], [], [], [], [], []],
+  phase: 'roll',      // roll | choose | final | question | reveal | won
+  cat: null, qi: null, die: 1, isFinal: false, winner: null, note: ''
+});
+let S, hist = [];
+const defaults = {names: ['Reindeer', 'Snowmen'], need: 2, again: false};
+
+const need = () => S.settings.need;
+const hasStar = (t, c) => S.prog[t][c] >= need();
+const starCount = t => S.prog[t].filter(p => p >= need()).length;
+const allStars = t => starCount(t) === 6;
+const left = c => CATS[c].questions.length - S.used[c].length;
+const name = t => S.settings.names[t];
+// before the first roll of a game, the starting team can still be drawn at random
+const atStart = () => S.phase === 'roll' && S.used.every(u => !u.length) && S.prog.every(p => p.every(v => !v));
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({S, hist: hist.slice(-40)})); } catch (e) {}
+}
+function load(data) {
+  try {
+    const d = data && data.S ? data : JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && d.S && Array.isArray(d.S.prog) && Array.isArray(d.S.used) && d.S.used.length === 6) {
+      S = d.S; hist = Array.isArray(d.hist) ? d.hist : [];
+      // drop used entries that point past an edited questions.js
+      S.used = S.used.map((u, c) => u.filter(i => i < CATS[c].questions.length));
+      if (S.phase === 'rolled') { S.phase = 'roll'; S.cat = null; }
+      return;
+    }
+  } catch (e) {}
+  S = fresh({...defaults});
+}
+function snap() { hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); }
+
+function startTurn(note) {
+  S.cat = null; S.qi = null; S.isFinal = false;
+  S.phase = allStars(S.turn) ? 'final' : 'roll';
+  S.note = note || '';
+}
+
+// ---- rendering ----
+function starSvg(color, filled) {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" fill="${filled ? color : 'none'}" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+function renderTeams() {
+  [0, 1].forEach(t => {
+    const el = $('team' + t);
+    el.style.setProperty('--tc', t ? 'var(--t1)' : 'var(--t0)');
+    el.classList.toggle('on', S.turn === t && S.phase !== 'won');
+    el.innerHTML = `<h2>${esc(name(t))}</h2><span class="turn">Your turn</span>
+      <div class="stars">${CATS.map((c, i) => {
+        const p = Math.min(S.prog[t][i], need()), got = p >= need();
+        const pips = need() > 1 ? Array.from({length: need()}, (_, k) => `<i class="${k < p ? 'f' : ''}"></i>`).join('') : '';
+        return `<div class="slot${got ? ' got' : ''}" style="--c:${esc(c.color)}">${starSvg(esc(c.color), got)}<div class="pips">${pips}</div>${esc(c.name)}</div>`;
+      }).join('')}</div>
+      <div class="count">${starCount(t)} of 6 stars</div>`;
+  });
+}
+function arc(r, a) { return [r * Math.cos(a), r * Math.sin(a)].map(v => v.toFixed(2)).join(' '); }
+function selectable(c) {
+  if (S.phase === 'roll') return left(c) > 0;
+  // categories the team still needs; if none of those has questions left, any category with questions
+  if (S.phase === 'choose') return left(c) > 0 && (!hasStar(S.turn, c) || CATS.every((_, k) => hasStar(S.turn, k) || left(k) === 0));
+  if (S.phase === 'final') return left(c) > 0;
+  return false;
+}
+function renderWheel() {
+  const R = 112, r = 42;
+  $('wheel').innerHTML = CATS.map((c, i) => {
+    const a0 = (-120 + 60 * i) * Math.PI / 180, a1 = (-60 + 60 * i) * Math.PI / 180, am = (a0 + a1) / 2;
+    const d = `M${arc(R, a0)} A${R} ${R} 0 0 1 ${arc(R, a1)} L${arc(r, a1)} A${r} ${r} 0 0 0 ${arc(r, a0)}Z`;
+    const words = c.name.split(' ');
+    const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [c.name];
+    const tx = 68 * Math.cos(am), ty = 68 * Math.sin(am) - (lines.length - 1) * 6;
+    const nx = 101 * Math.cos(am), ny = 101 * Math.sin(am) + 3.5;
+    const can = selectable(i);
+    const cls = ['seg', can ? 'pick' : '', (S.phase === 'choose' || S.phase === 'final') && !can ? 'off' : '', S.cat === i ? 'hit' : ''].join(' ');
+    return `<g class="${cls}" data-c="${i}" ${can ? `tabindex="0" role="button" aria-label="${esc(c.name)}"` : ''}>
+      <path d="${d}" fill="${esc(CATS[i].color)}"/>
+      <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${lines.map((l, k) => `<tspan x="${tx.toFixed(1)}" dy="${k ? 12 : 0}"${l.length > 10 ? ` font-size="${Math.max(7, 110 / l.length).toFixed(1)}"` : ''}>${esc(l)}</tspan>`).join('')}</text>
+      <text class="num" x="${nx.toFixed(1)}" y="${ny.toFixed(1)}">${i + 1}</text></g>`;
+  }).join('');
+}
+function renderDie(n) {
+  $('die').innerHTML = Array.from({length: 9}, (_, k) => `<i class="${FACES[n].includes(k) ? 'p' : ''}"></i>`).join('');
+}
+function renderMsg() {
+  const t = `<b>${esc(name(S.turn))}</b>`, other = `<b>${esc(name(1 - S.turn))}</b>`;
+  const note = S.note ? esc(S.note) + ' ' : '';
+  const m = {
+    roll: `${note}${t}, roll the die.`,
+    choose: `${note}${t}, choose a category on the wheel.`,
+    final: `${note}${t} has all six stars! ${other} chooses the category for the final question.`,
+    question: `${t} is answering…`, reveal: `${t} is answering…`,
+    won: `<b>${esc(name(S.winner ?? 0))}</b> wins!`
+  }[S.phase];
+  $('msg').innerHTML = m;
+  $('go').style.display = S.phase === 'roll' ? '' : 'none';
+  $('who').style.display = atStart() && !picking ? '' : 'none';
+  $('die').disabled = S.phase !== 'roll';
+  $('undo').disabled = !hist.length;
+  $('undo').style.opacity = hist.length ? 1 : .45;
+}
+function renderOverlay() {
+  const ov = $('ov'), show = ['question', 'reveal', 'won'].includes(S.phase);
+  ov.classList.toggle('show', show);
+  if (!show) return;
+  if (S.phase === 'won') {
+    $('card').style.setProperty('--c', 'var(--gold)');
+    $('card').classList.add('win');
+    $('qCat').style.display = 'none'; $('qWho').textContent = '';
+    $('qText').innerHTML = `${starSvg('#e0a81e', true)}<br>${esc(name(S.winner))} wins!`;
+    $('ans').classList.remove('show');
+    $('acts').innerHTML = `<button class="go" type="button" data-a="new" style="margin:auto">New game</button>`;
+    return;
+  }
+  const c = CATS[S.cat], q = c.questions[S.qi];
+  $('card').classList.remove('win');
+  $('card').style.setProperty('--c', c.color);
+  $('qCat').style.display = '';
+  $('qCat').innerHTML = esc(c.name) + (S.isFinal ? '<em>Final question</em>' : '');
+  $('qWho').textContent = name(S.turn);
+  $('qText').textContent = q.q;
+  $('aText').textContent = q.a;
+  $('aNote').textContent = q.note || '';
+  $('ans').classList.toggle('show', S.phase === 'reveal');
+  $('acts').innerHTML = S.phase === 'question'
+    ? `<button class="go" type="button" data-a="show">Show answer</button><button class="skip" type="button" data-a="skip">Skip this question</button>`
+    : `<button class="ok" type="button" data-a="ok">Correct</button><button class="no" type="button" data-a="no">Wrong</button>`;
+  const b = $('acts').querySelector('button'); if (b) b.focus({preventScroll: true});
+}
+function render() {
+  renderTeams(); renderWheel(); renderMsg(); renderOverlay();
+  if (S.phase !== 'roll' || !$('die').classList.contains('roll')) renderDie(S.die || 1);
+  save();
+}
+
+// ---- game actions ----
+function nextQuestion(c) {
+  const used = new Set(S.used[c]);
+  return CATS[c].questions.findIndex((_, i) => !used.has(i));
+}
+function ask(c) {
+  const qi = nextQuestion(c);
+  if (qi < 0) { S.note = `No questions left in ${CATS[c].name}.`; S.phase = S.isFinal ? 'final' : 'choose'; render(); return; }
+  S.cat = c; S.qi = qi; S.phase = 'question'; S.note = '';
+  render();
+}
+function resolve(c) {
+  S.cat = c;
+  if (hasStar(S.turn, c) || left(c) === 0) {
+    S.note = left(c) === 0 ? `No questions left in ${CATS[c].name}.` : `${name(S.turn)} already has the ${CATS[c].name} star.`;
+    S.phase = 'choose';   // the team picks a category it still needs on the wheel
+    render();
+    return;
+  }
+  ask(c);
+}
+let picking = false;
+function pickStarter() {
+  if (!atStart() || picking || rolling) return;
+  snap();
+  const result = Math.random() < .5 ? 0 : 1;
+  const done = () => { picking = false; S.turn = result; S.note = `${name(result)} starts!`; render(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+  picking = true; render();
+  let n = 0;
+  const steps = 10 + result;   // ends on the drawn team
+  const tick = setInterval(() => {
+    S.turn = n % 2; S.note = ''; renderTeams(); renderMsg();
+    if (++n > steps) { clearInterval(tick); done(); }
+  }, 110);
+}
+let rolling = false;
+function roll() {
+  if (S.phase !== 'roll' || rolling || picking) return;
+  snap();
+  const result = 1 + Math.floor(Math.random() * 6);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { S.die = result; renderDie(result); resolve(result - 1); return; }
+  rolling = true;
+  const die = $('die'); die.classList.add('roll');
+  let n = 0;
+  const tick = setInterval(() => {
+    renderDie(1 + Math.floor(Math.random() * 6));
+    if (++n >= 9) {
+      clearInterval(tick); die.classList.remove('roll'); rolling = false;
+      S.die = result; renderDie(result);
+      setTimeout(() => resolve(result - 1), 450);
+    }
+  }, 80);
+}
+function pick(c) {
+  if (rolling || picking || !selectable(c)) return;
+  snap();
+  if (S.phase === 'final') { S.isFinal = true; S.cat = c; ask(c); return; }
+  if (S.phase === 'roll') { S.die = c + 1; resolve(c); return; }
+  ask(c);
+}
+function act(a) {
+  if (a === 'new') { $('newDlg').showModal(); return; }
+  snap();
+  if (a === 'show') { S.phase = 'reveal'; render(); return; }
+  if (a === 'skip') { S.used[S.cat].push(S.qi); ask(S.cat); return; }
+  const t = S.turn, c = S.cat;
+  S.used[c].push(S.qi);
+  if (a === 'ok') {
+    if (S.isFinal) { S.winner = t; S.phase = 'won'; render(); return; }
+    const before = hasStar(t, c);
+    S.prog[t][c]++;
+    const note = !before && hasStar(t, c) ? `${name(t)} won the ${CATS[c].name} star!` : `Correct!`;
+    if (!S.settings.again) S.turn = 1 - t;
+    startTurn(note);
+  } else {
+    S.turn = 1 - t;
+    startTurn(`Wrong – the answer was “${CATS[c].questions[S.qi].a}”.`);
+  }
+  render();
+}
+function undo() {
+  if (rolling || picking || !hist.length) return;
+  S = JSON.parse(hist.pop());
+  render();
+}
+
+// ---- events ----
+$('go').addEventListener('click', roll);
+$('who').addEventListener('click', pickStarter);
+$('die').addEventListener('click', roll);
+$('wheel').addEventListener('click', e => { const g = e.target.closest('.seg'); if (g) pick(+g.dataset.c); });
+$('wheel').addEventListener('keydown', e => {
+  const g = e.target.closest('.seg');
+  if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+g.dataset.c); }
+});
+$('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) act(b.dataset.a); });
+$('undo').addEventListener('click', undo);
+$('fs').addEventListener('click', () => {
+  try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+});
+$('newBtn').addEventListener('click', () => $('newDlg').showModal());
+$('newCancel').addEventListener('click', () => $('newDlg').close());
+$('newOk').addEventListener('click', () => {
+  snap(); S = fresh(S.settings); $('newDlg').close(); render();
+});
+$('setBtn').addEventListener('click', () => {
+  $('n0').value = S.settings.names[0]; $('n1').value = S.settings.names[1];
+  $('need').value = String(S.settings.need); $('again').checked = !!S.settings.again;
+  $('setDlg').showModal();
+});
+$('setCancel').addEventListener('click', () => $('setDlg').close());
+$('setForm').addEventListener('submit', e => {
+  e.preventDefault();
+  snap();
+  S.settings = {names: [$('n0').value.trim() || defaults.names[0], $('n1').value.trim() || defaults.names[1]], need: +$('need').value, again: $('again').checked};
+  if (S.phase === 'roll' || S.phase === 'final') startTurn();
+  $('setDlg').close(); render();
+});
+document.addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'u' || (k === 'z' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undo(); }
+  else if (k === 'f') $('fs').click();
+  else if (S.phase === 'roll' && (k === 'r' || ((k === ' ' || k === 'enter') && e.target === document.body))) { e.preventDefault(); roll(); }
+  else if (S.phase === 'question' && k === 's') act('show');
+  else if (S.phase === 'reveal' && k === 'c') act('ok');
+  else if (S.phase === 'reveal' && k === 'w') act('no');
+});
+
+function start(data) { load(data); render(); }
+window.claude?.hot?.snapshot?.(() => ({S, hist: hist.slice(-40)}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# Six Stars – Christmas quiz for two teams
+
+## Starting the game
+1. Keep `index.html` and `questions.js` together in this folder.
+2. Double-click `index.html`. It opens in Edge, Chrome or Firefox and needs no internet connection. Without internet, the page uses fallback fonts, so it looks a little different.
+3. Connect the laptop to the projector or TV, then press **F** or click **Full screen**.
+4. Under **Settings**, enter the team names and choose the game length.
+5. Click **Random starting team** to draw which team begins. The button is shown until the first roll of a game.
+
+The game saves itself after every click. If the browser is closed or the laptop restarts, open `index.html` again in the same browser to continue where you stopped. **New game** clears the progress.
+
+## Rules
+- Teams take turns. The team whose turn it is clicks **Roll the die**. The die picks one of six categories, numbered 1–6 on the wheel. You can also roll a real die and click that category on the wheel.
+- The question appears on screen and the team answers aloud. The host clicks **Show answer**, then **Correct** or **Wrong**.
+- Each correct answer fills one dot under that category's star. When all the dots are filled (2 by default), the team earns the star.
+- If a team rolls a category whose star it already has, it chooses a category it still needs by clicking it on the wheel.
+- The first team to collect all six stars must answer one **final question**, in a category chosen by the other team. If the answer is correct, that team wins. If it's wrong, play continues and the team tries again on its next turn.
+
+## Settings
+| Setting | Effect |
+|---|---|
+| Correct answers needed per star | 1 = about 20 minutes, 2 = about 45 minutes (default), 3 = a long game |
+| A correct answer earns another turn | Off by default, so the turn always passes after each question. Turn it on for board-game rules: keep playing until you answer wrong. |
+
+## Host controls
+- **Undo** (or the **U** key) reverses the last step, for example a misclick on Correct or Wrong.
+- **Skip this question** draws a new question from the same category, for example if the question is unclear or the team has heard it before.
+- Keyboard shortcuts: **R** rolls the die, **S** shows the answer, **C** marks it correct, **W** marks it wrong, **F** toggles full screen.
+
+## Changing the questions
+Open `questions.js` in a text editor such as Notepad. Each question is one line:
+
+```js
+{ q: "Which nut is marzipan made from?", a: "Almonds", note: "Optional extra line under the answer." },
+```
+
+- Leave the quotes and the comma at the end of each line in place. A missing quote or comma stops the game from loading, and the page then shows an error message.
+- There must be exactly six categories. You can rename them and change their colours.
+- Questions are asked in the order they appear in the file. Ten per category is enough for the default game. Add more for a longer game, or if you play more than once.
+- Save the file and reload the page. A game already in progress keeps track of which questions were used, so after big changes, start a **New game**.
