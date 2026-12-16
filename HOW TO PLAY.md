@@ -21,7 +21,7 @@ The game saves itself after every click. If the browser is closed or the laptop 
 |---|---|
 | Correct answers needed per star | 1 = about 20 minutes, 2 = about 45 minutes (default), 3 = a long game |
 | A correct answer earns another turn | Off by default, so the turn always passes after each question. Turn it on for board-game rules: keep playing until you answer wrong. |
-| Categories | Tick exactly six of the 13 categories. The number after each name is how many questions it has. Untick one before ticking another. Changing the categories during a game starts a new game; **Undo** brings the old one back. |
+| Categories | Tick exactly six of the 13 categories. The number after each name is how many questions it has. Untick one before ticking another, or click **Pick 6 at random** to let the game choose (click again for a different set). Changing the categories during a game starts a new game; **Undo** brings the old one back. |
 
 The 13 categories, with 15 questions each: Christmas, Geography, Science & Nature, Computer Science, Arts & Entertainment, Food & Drink, Sci-Fi & Fantasy, Numbers & Logic, Abbreviations, LLMs & AI, Fun Facts, Pop Culture and Events in 2026. A new game starts with the first six.
 

@@ -96,7 +96,9 @@ legend span{font-weight:400;color:#555;margin-inline-start:auto}
 .cats .chk:has(input:disabled){opacity:.45}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
 .cats small{color:#666}
-.warn{margin:10px 0 0;font-size:15px;color:#9a3412;min-height:1.4em}
+.catbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
+.catbar .btn2{font-weight:700;font-size:15px}
+.warn{margin:0;font-size:15px;color:#9a3412;flex:1 1 180px}
 @media(max-width:480px){.cats{grid-template-columns:minmax(0,1fr)}}
 .err{max-width:640px;margin:40px auto;padding:24px;background:#0008;border-radius:16px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.center{grid-column:1/-1;order:-1}.board{width:min(100%,460px)}}
@@ -143,7 +145,7 @@ legend span{font-weight:400;color:#555;margin-inline-start:auto}
   <select id="need"><option value="1">1 (short game, about 20 minutes)</option><option value="2">2 (about 45 minutes)</option><option value="3">3 (long game)</option></select>
   <label class="chk"><input type="checkbox" id="again"> A correct answer earns another turn</label>
   <fieldset><legend>Categories <span id="catCount"></span></legend><div class="cats" id="catList"></div></fieldset>
-  <p class="warn" id="catWarn" aria-live="polite"></p>
+  <div class="catbar"><button type="button" class="btn2" id="catRand">Pick 6 at random</button><p class="warn" id="catWarn" aria-live="polite"></p></div>
   <div class="row"><button type="button" class="btn2" id="setCancel">Cancel</button><button type="submit" class="btn1" id="setSave" value="ok">Save</button></div>
  </form>
 </dialog>
@@ -447,6 +449,13 @@ function updateCats() {
   $('catWarn').textContent = n < 6 ? `Choose ${6 - n} more.` : changed && !atStart() ? 'Saving starts a new game with these categories.' : '';
 }
 $('catList').addEventListener('change', updateCats);
+$('catRand').addEventListener('click', () => {
+  const boxes = [...$('catList').querySelectorAll('input')];
+  const order = boxes.map(() => Math.random());
+  const six = new Set(boxes.map((_, i) => i).sort((a, b) => order[a] - order[b]).slice(0, 6));
+  boxes.forEach((b, i) => { b.checked = six.has(i); });
+  updateCats();
+});
 $('setCancel').addEventListener('click', () => $('setDlg').close());
 $('setForm').addEventListener('submit', e => {
   e.preventDefault();
