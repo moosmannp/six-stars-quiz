@@ -86,6 +86,18 @@ input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 12px
 .chk input{width:22px;height:22px;margin-top:2px;flex:none}
 .row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
 .btn2{background:#e6e0d4}.btn1{background:#0c2a21;color:#fff;font-weight:800}
+.btn1:disabled{opacity:.4;cursor:default}
+fieldset{border:0;padding:0;margin:16px 0 0}
+legend{font-weight:700;padding:0;display:flex;gap:8px;width:100%}
+legend span{font-weight:400;color:#555;margin-inline-start:auto}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.cats .chk{margin:6px 0;font-size:15px;align-items:center}
+.cats .chk input{margin-top:0}
+.cats .chk:has(input:disabled){opacity:.45}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.cats small{color:#666}
+.warn{margin:10px 0 0;font-size:15px;color:#9a3412;min-height:1.4em}
+@media(max-width:480px){.cats{grid-template-columns:minmax(0,1fr)}}
 .err{max-width:640px;margin:40px auto;padding:24px;background:#0008;border-radius:16px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.center{grid-column:1/-1;order:-1}.board{width:min(100%,460px)}}
 @media(max-width:480px){.team{padding:12px}.stars{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 4px}.slot{font-size:12px;overflow-wrap:anywhere}}
@@ -130,7 +142,9 @@ input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 12px
   <label for="need">Correct answers needed per star</label>
   <select id="need"><option value="1">1 (short game, about 20 minutes)</option><option value="2">2 (about 45 minutes)</option><option value="3">3 (long game)</option></select>
   <label class="chk"><input type="checkbox" id="again"> A correct answer earns another turn</label>
-  <div class="row"><button type="button" class="btn2" id="setCancel">Cancel</button><button type="submit" class="btn1" value="ok">Save</button></div>
+  <fieldset><legend>Categories <span id="catCount"></span></legend><div class="cats" id="catList"></div></fieldset>
+  <p class="warn" id="catWarn" aria-live="polite"></p>
+  <div class="row"><button type="button" class="btn2" id="setCancel">Cancel</button><button type="submit" class="btn1" id="setSave" value="ok">Save</button></div>
  </form>
 </dialog>
 
@@ -143,15 +157,16 @@ input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 12px
 <script src="questions.js"></script>
 <script>
 {
-const CATS = window.QUIZ_CATEGORIES;
+const ALL = window.QUIZ_CATEGORIES;   // every category in questions.js
+let CATS = [];                         // the six on the wheel, in die order
 const KEY = 'six-stars-v1';
 const STAR = 'M12 2.4l2.95 6.1 6.65.8-4.9 4.6 1.3 6.6L12 17.3l-5.95 3.2 1.3-6.6-4.9-4.6 6.65-.8z';
 const FACES = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-if (!Array.isArray(CATS) || CATS.length !== 6 || CATS.some(c => !c || !c.name || !Array.isArray(c.questions))) {
-  $('main').innerHTML = '<div class="err"><h2>The questions could not be loaded</h2><p>Check that questions.js is in the same folder as this page and defines exactly six categories. A missing comma or quote in it stops it from loading; the browser console (F12) names the line.</p></div>';
+if (!Array.isArray(ALL) || ALL.length < 6 || ALL.some(c => !c || !c.name || !Array.isArray(c.questions)) || new Set(ALL.map(c => c.name)).size !== ALL.length) {
+  $('main').innerHTML = '<div class="err"><h2>The questions could not be loaded</h2><p>Check that questions.js is in the same folder as this page and defines at least six categories with different names. A missing comma or quote in it stops it from loading; the browser console (F12) names the line.</p></div>';
   throw new Error('questions.js missing or invalid');
 }
 
@@ -164,7 +179,14 @@ const fresh = settings => ({
   cat: null, qi: null, die: 1, isFinal: false, winner: null, note: ''
 });
 let S, hist = [];
-const defaults = {names: ['Reindeer', 'Snowmen'], need: 2, again: false};
+const defaults = {names: ['Reindeer', 'Snowmen'], need: 2, again: false, cats: ALL.slice(0, 6).map(c => c.name)};
+
+// the chosen categories, by name; the first six of questions.js if the choice is missing or no longer fits the file
+function syncCats() {
+  const list = (Array.isArray(S.settings.cats) ? S.settings.cats : []).map(n => ALL.find(c => c.name === n)).filter(Boolean);
+  CATS = list.length === 6 && new Set(list).size === 6 ? list : ALL.slice(0, 6);
+  S.settings.cats = CATS.map(c => c.name);
+}
 
 const need = () => S.settings.need;
 const hasStar = (t, c) => S.prog[t][c] >= need();
@@ -183,6 +205,7 @@ function load(data) {
     const d = data && data.S ? data : JSON.parse(localStorage.getItem(KEY) || 'null');
     if (d && d.S && Array.isArray(d.S.prog) && Array.isArray(d.S.used) && d.S.used.length === 6) {
       S = d.S; hist = Array.isArray(d.hist) ? d.hist : [];
+      syncCats();
       // drop used entries that point past an edited questions.js
       S.used = S.used.map((u, c) => u.filter(i => i < CATS[c].questions.length));
       if (S.phase === 'rolled') { S.phase = 'roll'; S.cat = null; }
@@ -190,6 +213,7 @@ function load(data) {
     }
   } catch (e) {}
   S = fresh({...defaults});
+  syncCats();
 }
 function snap() { hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); }
 
@@ -291,6 +315,7 @@ function renderOverlay() {
   const b = $('acts').querySelector('button'); if (b) b.focus({preventScroll: true});
 }
 function render() {
+  syncCats();
   renderTeams(); renderWheel(); renderMsg(); renderOverlay();
   if (S.phase !== 'roll' || !$('die').classList.contains('roll')) renderDie(S.die || 1);
   save();
@@ -299,7 +324,8 @@ function render() {
 // ---- game actions ----
 function nextQuestion(c) {
   const used = new Set(S.used[c]);
-  return CATS[c].questions.findIndex((_, i) => !used.has(i));
+  const free = CATS[c].questions.map((_, i) => i).filter(i => !used.has(i));
+  return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
 }
 function ask(c) {
   const qi = nextQuestion(c);
@@ -406,14 +432,36 @@ $('newOk').addEventListener('click', () => {
 $('setBtn').addEventListener('click', () => {
   $('n0').value = S.settings.names[0]; $('n1').value = S.settings.names[1];
   $('need').value = String(S.settings.need); $('again').checked = !!S.settings.again;
+  $('catList').innerHTML = ALL.map((c, i) => `<label class="chk"><input type="checkbox" value="${i}"${S.settings.cats.includes(c.name) ? ' checked' : ''}><span class="dot" style="--c:${esc(c.color)}"></span><span>${esc(c.name)} <small>(${c.questions.length})</small></span></label>`).join('');
+  updateCats();
   $('setDlg').showModal();
 });
+const chosenCats = () => [...$('catList').querySelectorAll('input:checked')].map(i => ALL[+i.value].name);
+// exactly six categories: further boxes are locked at six, Save is off below six
+function updateCats() {
+  const chosen = chosenCats(), n = chosen.length;
+  $('catList').querySelectorAll('input').forEach(i => { i.disabled = n >= 6 && !i.checked; });
+  $('catCount').textContent = `${n} of 6 chosen` + (n === 6 ? ' · untick one to swap' : '');
+  $('setSave').disabled = n !== 6;
+  const changed = chosen.join('|') !== S.settings.cats.join('|');
+  $('catWarn').textContent = n < 6 ? `Choose ${6 - n} more.` : changed && !atStart() ? 'Saving starts a new game with these categories.' : '';
+}
+$('catList').addEventListener('change', updateCats);
 $('setCancel').addEventListener('click', () => $('setDlg').close());
 $('setForm').addEventListener('submit', e => {
   e.preventDefault();
+  const cats = chosenCats();
+  if (cats.length !== 6) return;
   snap();
-  S.settings = {names: [$('n0').value.trim() || defaults.names[0], $('n1').value.trim() || defaults.names[1]], need: +$('need').value, again: $('again').checked};
-  if (S.phase === 'roll' || S.phase === 'final') startTurn();
+  const settings = {names: [$('n0').value.trim() || defaults.names[0], $('n1').value.trim() || defaults.names[1]], need: +$('need').value, again: $('again').checked, cats};
+  if (cats.join('|') !== S.settings.cats.join('|')) {
+    // other categories: stars and used questions no longer fit, so start over (a drawn starting team is kept)
+    const turn = atStart() ? S.turn : 0;
+    S = fresh(settings); S.turn = turn;
+  } else {
+    S.settings = settings;
+    if (S.phase === 'roll' || S.phase === 'final') startTurn();
+  }
   $('setDlg').close(); render();
 });
 document.addEventListener('keydown', e => {
