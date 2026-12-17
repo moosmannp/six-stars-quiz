@@ -476,33 +476,7 @@ window.QUIZ_CATEGORIES = [
       { q: "Which animal has the same number of neck vertebrae as a human despite its famously long neck?", a: "A giraffe", note: "Both usually have seven." },
       { q: "What colour is an octopus’s blood when carrying oxygen?", a: "Blue", note: "Its oxygen carrier contains copper." },
       { q: "What is a baby goat called?", a: "A kid" },
-      { q: "Which flightless bird lays the largest egg of any living bird?", a: "The ostrich" },
-      { q: "Which pet can make a purring sound and has a rough tongue covered in tiny hooks?", a: "A cat" },
-      { q: "How many squares of all sizes can be formed along the grid lines of an 8 × 8 chessboard?", a: "204", note: "Add the squares of the numbers from 1 to 8." },
-      { q: "What is the only letter missing from the names of all 50 US states?", a: "Q" },
-      { q: "What is the dot above a lowercase i or j called?", a: "A tittle" },
-      { q: "What is the plastic or metal tip of a shoelace called?", a: "An aglet" },
-      { q: "Which punctuation mark combines a question mark and an exclamation mark into one symbol?", a: "An interrobang (‽)" },
-      { q: "What is the name for a word like “kayak” that reads the same backwards and forwards?", a: "A palindrome" },
-      { q: "What is the only even prime number?", a: "2" },
-      { q: "Which everyday object has a part called a ferrule holding its eraser in place?", a: "A pencil" },
-      { q: "What are the small indentations on the surface of a golf ball called?", a: "Dimples" },
-      { q: "Which planet takes longer to spin once relative to the stars than to orbit the Sun?", a: "Venus", note: "One rotation takes about 243 Earth days and an orbit about 225." },
-      { q: "Which is wider, Australia from east to west or the Moon across its diameter?", a: "Australia", note: "Roughly 4,000 km compared with 3,475 km." },
-      { q: "Which appeared earlier in the fossil record, early shark-like fish or the first trees?", a: "Early shark-like fish" },
-      { q: "Which fruit floats in water because much of its flesh is filled with tiny air spaces, making it ideal for bobbing?", a: "An apple" },
-      { q: "What is the name for the earthy smell after rain falls on dry ground?", a: "Petrichor" },
-      { q: "What nickname for London’s Elizabeth Tower originally referred to its Great Bell?", a: "Big Ben" },
-      { q: "Which country’s national flag features a red dragon on a white and green background?", a: "Wales" },
-      { q: "Which country has a national flag made of two stacked triangular pennants?", a: "Nepal" },
-      { q: "Which metal is liquid at ordinary room temperature and was once common in thermometers?", a: "Mercury" },
-      { q: "What do the five coloured rings on the Olympic flag traditionally represent collectively?", a: "The union of the five continents in the Olympic movement" },
-      { q: "How many times does the letter A appear in the English spelling of the numbers one to ninety-nine?", a: "Zero" },
-      { q: "What is the name for a group of flamingos often used in animal trivia?", a: "A flamboyance" },
-      { q: "Which egg-laying Australian mammal has a duck-like bill?", a: "The platypus" },
-      { q: "Which part of a butterfly’s body has taste receptors that help it identify plants when it lands?", a: "Its feet" },
-      { q: "What is the name for the metal cage that holds a champagne cork in place?", a: "A muselet" },
-      { q: "Which multiple of ten from 10 to 90 has its English name in alphabetical order?", a: "Forty" }
+      { q: "Which flightless bird lays the largest egg of any living bird?", a: "The ostrich" }
     ]
   },
   {
@@ -612,7 +586,7 @@ window.QUIZ_CATEGORIES = [
       { q: "Who commanded the 2026 Artemis II mission?", a: "Reid Wiseman" },
       { q: "Which US state was the launch site for Artemis II in April 2026?", a: "Florida", note: "The mission launched from Kennedy Space Center." },
       { q: "In which month did the 2026 Commonwealth Games start?", a: "July", note: "They ran from 23 July to 2 August." },
-      { q: "Which sport at the 2026 Commonwealth Games featured teams of three shooting hoops at a single basket?", a: "3x3 basketball (including wheelchair basketball)" } }
+      { q: "Which sport at the 2026 Commonwealth Games featured teams of three shooting hoops at a single basket?", a: "3x3 basketball (including wheelchair basketball)" }
     ]
   }
 ];
