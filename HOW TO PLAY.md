@@ -21,14 +21,16 @@ The game saves itself after every click. If the browser is closed or the laptop 
 |---|---|
 | Correct answers needed per star | 1 = about 20 minutes, 2 = about 45 minutes (default), 3 = a long game |
 | A correct answer earns another turn | Off by default, so the turn always passes after each question. Turn it on for board-game rules: keep playing until you answer wrong. |
-| Categories | Tick exactly six of the 13 categories. The number after each name is how many questions it has. Untick one before ticking another, or click **Pick 6 at random** to let the game choose (click again for a different set). Changing the categories during a game starts a new game; **Undo** brings the old one back. |
+| Time limit per question | Off by default. Choose 30 seconds to 2 minutes to show a countdown under each question. When it runs out, the card says “Time’s up!” and a short beep plays (unless you untick the sound). The host still clicks **Show answer** as usual. |
+| Categories | Tick exactly six of the 12 categories. The number after each name is how many questions it has. Untick one before ticking another, or click **Pick 6 at random** to let the game choose (click again for a different set). Changing the categories during a game starts a new game; **Undo** brings the old one back. |
 
-The 13 categories, with 15 questions each: Christmas, Geography, Science & Nature, Computer Science, Arts & Entertainment, Food & Drink, Sci-Fi & Fantasy, Numbers & Logic, Abbreviations, LLMs & AI, Fun Facts, Pop Culture and Events in 2026. A new game starts with the first six.
+The 12 categories, with 15 questions each: Christmas, Geography, Science & Nature, Computer Science, Arts & Entertainment, Food & Drink, Sci-Fi & Fantasy, Abbreviations, LLMs & AI, Fun Facts, Pop Culture and Events in 2026. A new game starts with the first six.
 
 ## Host controls
 - **Undo** (or the **U** key) reverses the last step, for example a misclick on Correct or Wrong.
 - **Skip this question** draws a new question from the same category, for example if the question is unclear or the team has heard it before.
-- Keyboard shortcuts: **R** rolls the die, **S** shows the answer, **C** marks it correct, **W** marks it wrong, **F** toggles full screen.
+- With a time limit, click the countdown (or press **P**) to pause it, for example if the team needs the question read again. Click it again to continue.
+- Keyboard shortcuts: **R** rolls the die, **S** shows the answer, **C** marks it correct, **W** marks it wrong, **P** pauses the countdown, **F** toggles full screen.
 
 ## Changing the questions
 Open `questions.js` in a text editor such as Notepad. Each question is one line:

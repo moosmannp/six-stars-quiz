@@ -74,6 +74,15 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) min
 .ok{background:#2e9e4f;color:#fff}.no{background:#c8372d;color:#fff}
 .ok,.no{font-weight:800;font-size:20px;padding:12px 28px;border-radius:99px}
 .skip{background:none;color:#666;text-decoration:underline;margin-inline-start:auto;font-size:15px}
+.timer{display:flex;align-items:center;gap:16px;margin:-6px 0 24px}
+.timer[hidden]{display:none}
+.tbar{flex:1;height:14px;border-radius:99px;background:#0000001a;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--c);transform-origin:left;transition:transform .25s linear}
+.tnum{font:800 30px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;min-width:4em;background:#0000000f;color:var(--dark);border-radius:12px;padding:8px 14px}
+.timer.low .tbar i{background:#c8372d}
+.timer.low .tnum{color:#c8372d}
+.timer.up .tnum{background:#c8372d;color:#fff;font-size:24px}
+.timer.paused .tnum{font-size:22px;color:#555}
 .win{text-align:center}
 .win .q{margin:12px 0 20px}
 .win svg{width:120px}
@@ -131,6 +140,7 @@ legend span{font-weight:400;color:#555;margin-inline-start:auto}
  <div class="card" id="card">
   <span class="cat" id="qCat"></span><span class="who" id="qWho"></span>
   <p class="q" id="qText"></p>
+  <div class="timer" id="timer" hidden><div class="tbar"><i id="tFill"></i></div><button type="button" class="tnum" id="tNum" title="Pause or continue (P)"></button></div>
   <div class="ans" id="ans"><strong id="aText"></strong><small id="aNote"></small></div>
   <div class="acts" id="acts"></div>
  </div>
@@ -144,6 +154,9 @@ legend span{font-weight:400;color:#555;margin-inline-start:auto}
   <label for="need">Correct answers needed per star</label>
   <select id="need"><option value="1">1 (short game, about 20 minutes)</option><option value="2">2 (about 45 minutes)</option><option value="3">3 (long game)</option></select>
   <label class="chk"><input type="checkbox" id="again"> A correct answer earns another turn</label>
+  <label for="time">Time limit per question</label>
+  <select id="time"><option value="0">No time limit</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1 minute 30 seconds</option><option value="120">2 minutes</option></select>
+  <label class="chk"><input type="checkbox" id="sound"> Play a sound when time is up</label>
   <fieldset><legend>Categories <span id="catCount"></span></legend><div class="cats" id="catList"></div></fieldset>
   <div class="catbar"><button type="button" class="btn2" id="catRand">Pick 6 at random</button><p class="warn" id="catWarn" aria-live="polite"></p></div>
   <div class="row"><button type="button" class="btn2" id="setCancel">Cancel</button><button type="submit" class="btn1" id="setSave" value="ok">Save</button></div>
@@ -181,7 +194,7 @@ const fresh = settings => ({
   cat: null, qi: null, die: 1, isFinal: false, winner: null, note: ''
 });
 let S, hist = [];
-const defaults = {names: ['Reindeer', 'Snowmen'], need: 2, again: false, cats: ALL.slice(0, 6).map(c => c.name)};
+const defaults = {names: ['Reindeer', 'Snowmen'], need: 2, again: false, time: 0, sound: true, cats: ALL.slice(0, 6).map(c => c.name)};
 
 // the chosen categories, by name; the first six of questions.js if the choice is missing or no longer fits the file
 function syncCats() {
@@ -316,9 +329,59 @@ function renderOverlay() {
     : `<button class="ok" type="button" data-a="ok">Correct</button><button class="no" type="button" data-a="no">Wrong</button>`;
   const b = $('acts').querySelector('button'); if (b) b.focus({preventScroll: true});
 }
+// ---- time limit: runs only while a question is shown, not saved with the game ----
+const T = {key: null, left: 0, paused: false, up: false, id: null, last: 0};
+function syncTimer() {
+  const limit = +S.settings.time || 0;
+  if (S.phase === 'reveal') { stopTick(); $('timer').hidden = true; return; }   // stays as it was, for an undo
+  if (S.phase !== 'question' || !limit) { stopTick(); T.key = null; $('timer').hidden = true; return; }
+  const key = `${S.cat}:${S.qi}:${S.isFinal}`;
+  if (key !== T.key) Object.assign(T, {key, left: limit, paused: false, up: false});
+  $('timer').hidden = false;
+  if (!T.paused && !T.up) startTick();
+  drawTimer();
+}
+function startTick() {
+  if (T.id) return;
+  T.last = performance.now();
+  T.id = setInterval(() => {
+    const now = performance.now();
+    T.left = Math.max(0, T.left - (now - T.last) / 1000); T.last = now;
+    if (T.left <= 0) { T.up = true; stopTick(); if (S.settings.sound !== false) beep(); }
+    drawTimer();
+  }, 200);
+}
+function stopTick() { clearInterval(T.id); T.id = null; }
+function pauseTimer() {
+  if (S.phase !== 'question' || !T.key || T.up) return;
+  T.paused = !T.paused;
+  T.paused ? stopTick() : startTick();
+  drawTimer();
+}
+function drawTimer() {
+  const limit = +S.settings.time || 1, s = Math.ceil(T.left);
+  $('tFill').style.transform = `scaleX(${(T.left / limit).toFixed(3)})`;
+  $('tNum').textContent = T.up ? 'Time’s up!' : T.paused ? 'Paused' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  $('timer').className = 'timer' + (T.up ? ' up' : T.paused ? ' paused' : s <= 10 ? ' low' : '');
+}
+let audio;
+function beep() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    [0, .28].forEach(d => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
+      o.start(t); o.stop(t + .25);
+    });
+  } catch (e) {}
+}
+$('tNum').addEventListener('click', pauseTimer);
+
 function render() {
   syncCats();
-  renderTeams(); renderWheel(); renderMsg(); renderOverlay();
+  renderTeams(); renderWheel(); renderMsg(); renderOverlay(); syncTimer();
   if (S.phase !== 'roll' || !$('die').classList.contains('roll')) renderDie(S.die || 1);
   save();
 }
@@ -434,6 +497,7 @@ $('newOk').addEventListener('click', () => {
 $('setBtn').addEventListener('click', () => {
   $('n0').value = S.settings.names[0]; $('n1').value = S.settings.names[1];
   $('need').value = String(S.settings.need); $('again').checked = !!S.settings.again;
+  $('time').value = String(S.settings.time || 0); $('sound').checked = S.settings.sound !== false;
   $('catList').innerHTML = ALL.map((c, i) => `<label class="chk"><input type="checkbox" value="${i}"${S.settings.cats.includes(c.name) ? ' checked' : ''}><span class="dot" style="--c:${esc(c.color)}"></span><span>${esc(c.name)} <small>(${c.questions.length})</small></span></label>`).join('');
   updateCats();
   $('setDlg').showModal();
@@ -462,7 +526,7 @@ $('setForm').addEventListener('submit', e => {
   const cats = chosenCats();
   if (cats.length !== 6) return;
   snap();
-  const settings = {names: [$('n0').value.trim() || defaults.names[0], $('n1').value.trim() || defaults.names[1]], need: +$('need').value, again: $('again').checked, cats};
+  const settings = {names: [$('n0').value.trim() || defaults.names[0], $('n1').value.trim() || defaults.names[1]], need: +$('need').value, again: $('again').checked, time: +$('time').value, sound: $('sound').checked, cats};
   if (cats.join('|') !== S.settings.cats.join('|')) {
     // other categories: stars and used questions no longer fit, so start over (a drawn starting team is kept)
     const turn = atStart() ? S.turn : 0;
@@ -482,6 +546,7 @@ document.addEventListener('keydown', e => {
   else if (S.phase === 'question' && k === 's') act('show');
   else if (S.phase === 'reveal' && k === 'c') act('ok');
   else if (S.phase === 'reveal' && k === 'w') act('no');
+  else if (S.phase === 'question' && k === 'p') pauseTimer();
 });
 
 function start(data) { load(data); render(); }
